@@ -10,6 +10,7 @@
 """
 import csv
 import re
+import argparse
 
 import config
 
@@ -126,7 +127,21 @@ def 분석하고_출력하기(남김, 설정):
         print("전체 평균: 분석할 행이 없습니다")
 
 
+def 찾기(남김, 검색어):
+    """입력한 분류 이름과 일치하는 기록을 반환한다."""
+    검색결과 = []
+
+    for 날짜, 분류, 값 in 남김:
+        if 분류 == 검색어:
+            검색결과.append((날짜, 분류, 값))
+
+    return 검색결과
+
 def main():
+    파서 = argparse.ArgumentParser(description="기록 CSV 분석 프로그램")
+    파서.add_argument("--find", metavar="분류", help="특정 분류의 기록만 검색")
+    인자 = 파서.parse_args()
+
     설정 = config.설정()
     print("=== %s 분석 ===" % 설정["이름"])
 
@@ -139,7 +154,21 @@ def main():
         sum(버림.values()),
         " · ".join("%s %d" % (k, v) for k, v in 버림.items())))
 
-    분석하고_출력하기(남김, 설정)
+    if 인자.find is not None:
+        검색결과 = 찾기(남김, 인자.find)
+
+        print()
+        print("=== %s 검색 결과 ===" % 인자.find)
+        print("검색된 행 수: %d" % len(검색결과))
+
+        if len(검색결과) == 0:
+            print("검색 결과가 없습니다.")
+            return
+
+        분석하고_출력하기(검색결과, 설정)
+
+    else:
+        분석하고_출력하기(남김, 설정)
 
 
 if __name__ == "__main__":
