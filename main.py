@@ -137,9 +137,33 @@ def 찾기(남김, 검색어):
 
     return 검색결과
 
+def 내보내기(남김, 설정):
+    """분류별 분석 결과를 CSV 파일로 저장한다."""
+    묶음 = 묶기(남김)
+    단위 = 설정["단위"]
+    파일명 = "결과.csv"
+
+    with open(파일명, "w", encoding="utf-8-sig", newline="") as f:
+        작성기 = csv.writer(f)
+
+        작성기.writerow([
+            "분류",
+            "합계(%s)" % 단위,
+            "건수",
+            "최댓값(%s)" % 단위
+        ])
+
+        for 분류 in sorted(묶음, key=lambda k: -묶음[k][0]):
+            합계, 건수, 최대 = 묶음[분류]
+            작성기.writerow([분류, 합계, 건수, 최대])
+
+    print()
+    print("분석 결과를 %s 파일에 저장했습니다." % 파일명)
+
 def main():
     파서 = argparse.ArgumentParser(description="기록 CSV 분석 프로그램")
     파서.add_argument("--find", metavar="분류", help="특정 분류의 기록만 검색")
+    파서.add_argument("--export", action="store_true", help="분석 결과를 CSV 파일로 저장")
     인자 = 파서.parse_args()
 
     설정 = config.설정()
@@ -167,8 +191,15 @@ def main():
 
         분석하고_출력하기(검색결과, 설정)
 
+        if 인자.export:
+            내보내기(검색결과, 설정)
+
     else:
         분석하고_출력하기(남김, 설정)
+
+        if 인자.export:
+            내보내기(남김, 설정)
+
 
 
 if __name__ == "__main__":
