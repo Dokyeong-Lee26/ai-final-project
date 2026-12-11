@@ -162,14 +162,30 @@ def 내보내기(남김, 설정):
 
 def main():
     파서 = argparse.ArgumentParser(description="기록 CSV 분석 프로그램")
+
+    파서.add_argument(
+        "도메인",
+        nargs="?",
+        default=config.사용할_도메인,
+        choices=list(config.DOMAINS.keys()),
+        help="분석할 도메인 이름 (기본값: %(default)s)"
+    )
+
     파서.add_argument("--find", metavar="분류", help="특정 분류의 기록만 검색")
     파서.add_argument("--export", action="store_true", help="분석 결과를 CSV 파일로 저장")
     인자 = 파서.parse_args()
 
-    설정 = config.설정()
+    설정 = config.DOMAINS[인자.도메인]
     print("=== %s 분석 ===" % 설정["이름"])
 
-    행들 = 읽기(설정["파일"])
+    try:
+        행들 = 읽기(설정["파일"])
+    except FileNotFoundError:
+        파서.exit(
+            status=1,
+            message="오류: %s 파일이 존재하지 않습니다.\n" % 설정["파일"]
+        )
+
     print("읽은 행 수: %d" % len(행들))
 
     남김, 버림 = 정제(행들, 설정)
