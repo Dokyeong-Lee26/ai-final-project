@@ -9,6 +9,7 @@
     13주차의 첫 번째 일입니다. 고치기 전에 「명세」부터 복원하세요.
 """
 import csv
+import re
 
 import config
 
@@ -36,7 +37,37 @@ def 정제(행들, 설정):
             continue
 
         try:
-            값 = int(원값)
+            if 설정["이름"] == "수면기록" and "~" in 원값:
+                원값 = 원값.strip()
+
+                if not re.fullmatch(r"[0-9]{2}:[0-9]{2}~[0-9]{2}:[0-9]{2}", 원값):
+                    raise ValueError("잘못된 시간 형식")
+
+                시작, 종료 = 원값.split("~")
+
+                시작시, 시작분 = map(int, 시작.split(":"))
+                종료시, 종료분 = map(int, 종료.split(":"))
+
+                if not (0 <= 시작시 < 24 and 0 <= 종료시 < 24
+                        and 0 <= 시작분 < 60 and 0 <= 종료분 < 60):
+                    raise ValueError("잘못된 시각")
+
+                시작시간 = 시작시 * 60 + 시작분
+                종료시간 = 종료시 * 60 + 종료분
+
+                차이 = 종료시간 - 시작시간
+
+                if 차이 < 0:
+                    차이 += 1440
+
+                값 = 차이 / 60
+
+                if 값.is_integer():
+                    값 = int(값)
+
+            else:
+                값 = int(원값)
+
         except ValueError:
             버림["숫자가 아님"] += 1
             continue
